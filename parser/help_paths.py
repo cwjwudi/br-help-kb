@@ -1,10 +1,4 @@
-"""Central configuration of B&R Help source paths and the curated library set.
-
-Only the *build* step (parsers) needs a local Help installation. The generated
-knowledge JSON is committed, so the MCP server / CLI work on any machine without
-Help installed. The Help install path differs per machine, so it can always be
-overridden via the parser's first CLI argument.
-"""
+"""Central configuration of B&R Help source paths and library discovery."""
 
 from __future__ import annotations
 
@@ -18,24 +12,46 @@ DEFAULT_HELP_ROOT = Path(r"C:\Program Files (x86)\BRAutomation\AS6\Help-en")
 LIBRARIES_SUBDIR = Path("Data/libraries")
 SYS_ERROR_XML = Path("Data/diagnostics_support/sys_error/sys_error.xml")
 
-# First batch: commonly used libraries for ST/C development.
-# Folder names under Data/libraries (verified present in AS 6.5.1 Help).
+# Meta folders under Data/libraries that are not PLC libraries.
+SKIP_LIBRARY_FOLDERS = frozenset(
+    {
+        "libraries",
+        "libraries_reaction_technology",
+    }
+)
+
+# Legacy alias kept for tests and docs that reference the first curated batch.
 COMMON_LIBRARIES = [
-    "standard",   # IEC standard functions/FBs (TON, CTU, ...)
-    "operator",   # IEC operators
-    "runtime",    # Runtime
-    "brsystem",   # BrSystem
-    "asbrstr",    # AsBrStr  - string conversion
-    "asbrwstr",   # AsBrWStr - wide string
-    "asbrmath",   # AsBrMath - math
-    "astime",     # AsTime   - time/date
-    "asiodiag",   # AsIODiag - I/O diagnostics
-    "asio",       # AsIO
-    "dataobj",    # DataObj  - data objects
-    "fileio",     # FileIO
-    "asmem",      # AsMem    - memory
-    "assem",      # AsSem    - semaphores
-    "asarcfg",    # AsArCfg  - AR configuration
-    "sys_lib",    # SYS_lib
-    "ashw",       # AsHW     - hardware info
+    "standard",
+    "operator",
+    "runtime",
+    "brsystem",
+    "asbrstr",
+    "asbrwstr",
+    "asbrmath",
+    "astime",
+    "asiodiag",
+    "asio",
+    "dataobj",
+    "fileio",
+    "asmem",
+    "assem",
+    "asarcfg",
+    "sys_lib",
+    "ashw",
 ]
+
+
+def discover_library_folders(libraries_root: Path) -> list[str]:
+    """Return all Help library folder names that contain at least one *.xml TOC."""
+    folders: list[str] = []
+    if not libraries_root.is_dir():
+        return folders
+    for lib_dir in sorted(libraries_root.iterdir()):
+        if not lib_dir.is_dir():
+            continue
+        if lib_dir.name in SKIP_LIBRARY_FOLDERS:
+            continue
+        if any(lib_dir.glob("*.xml")):
+            folders.append(lib_dir.name)
+    return folders

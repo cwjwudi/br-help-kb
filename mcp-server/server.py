@@ -33,30 +33,62 @@ def lib_get_object(name: str, library: str = "") -> str:
     """Get a B&R library function or function block: parameters, syntax, summary."""
     result = kb.get_object(name, library=library or None)
     if not result:
+        skipped = kb.source.get("librariesSkipped", [])
         return _dump(
             {
                 "error": f"Object not found: {name}",
                 "hint": "Use lib_search or lib_list to browse available library objects.",
+                "librariesIndexed": len(kb.libraries),
+                "librariesSkippedWithoutFunctions": len(skipped),
             }
         )
     return _dump(result)
 
 
 @mcp.tool()
-def lib_search(query: str, kind: str = "", limit: int = 30) -> str:
-    """Search library functions/function blocks by keyword."""
-    results = kb.search_objects(query, kind=kind or None, limit=limit)
-    return _dump({"query": query, "count": len(results), "results": results})
+def lib_search(
+    query: str,
+    kind: str = "",
+    library: str = "",
+    include_libraries: bool = True,
+    limit: int = 30,
+) -> str:
+    """Search B&R libraries and/or library functions by keyword."""
+    objects = kb.search_objects(
+        query,
+        kind=kind or None,
+        library=library or None,
+        limit=limit,
+    )
+    payload: dict[str, object] = {
+        "query": query,
+        "objectCount": len(objects),
+        "objects": objects,
+    }
+    if include_libraries:
+        libraries = kb.search_libraries(query, limit=min(limit, 30))
+        payload["libraryCount"] = len(libraries)
+        payload["libraries"] = libraries
+    return _dump(payload)
 
 
 @mcp.tool()
 def lib_list(library: str = "") -> str:
-    """List libraries, or list objects within one library."""
+    """List all indexed libraries, or list objects within one library."""
     if library:
-        objects = kb.list_objects(library=library)
-        if not objects:
+        lib = kb.resolve_library(library)
+        if lib is None:
             return _dump({"error": f"Library not found or empty: {library}"})
-        return _dump({"library": library, "count": len(objects), "objects": objects})
+        objects = kb.list_objects(library=library)
+        return _dump(
+            {
+                "library": lib.get("name", ""),
+                "folder": lib.get("folder", ""),
+                "summary": lib.get("summary", ""),
+                "count": len(objects),
+                "objects": objects,
+            }
+        )
     libraries = kb.list_libraries()
     return _dump({"count": len(libraries), "libraries": libraries})
 
@@ -90,9 +122,12 @@ def get_version() -> str:
             "projectVersion": PROJECT_VERSION,
             "helpSourceVersion": AS_HELP_SOURCE_VERSION,
             "knowledgeVersion": kb.version,
+            "indexMode": kb.source.get("indexMode", "unknown"),
             "libraryCount": len(kb.libraries),
             "objectCount": len(kb.object_index),
             "errorCount": len(kb.errors),
+            "librariesScanned": len(kb.source.get("librariesScanned", [])),
+            "librariesSkippedWithoutFunctions": len(kb.source.get("librariesSkipped", [])),
         }
     )
 

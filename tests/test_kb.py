@@ -30,8 +30,9 @@ def test_knowledge_files_exist():
 
 def test_library_coverage_thresholds():
     data = json.loads((KNOWLEDGE / "library-index.json").read_text(encoding="utf-8"))
-    assert data["libraryCount"] >= 15
-    assert data["functionCount"] >= 150
+    assert data["source"].get("indexMode") == "all"
+    assert data["libraryCount"] >= 90
+    assert data["functionCount"] >= 900
 
 
 def test_error_coverage_thresholds():
@@ -65,6 +66,21 @@ def test_kb_get_brsitoa():
     assert len(result["object"]["parameters"]) >= 3
 
 
+def test_kb_get_fifo_create():
+    kb = HelpKnowledgeBase()
+    result = kb.get_object("fifoCreate", library="AsFifo")
+    assert result is not None
+    assert result["library"] == "AsFifo"
+    assert result["object"]["name"] == "fifoCreate"
+    assert len(result["object"]["parameters"]) >= 6
+
+
+def test_kb_search_libraries():
+    kb = HelpKnowledgeBase()
+    libraries = kb.search_libraries("AsFifo")
+    assert any(item["name"] == "AsFifo" for item in libraries)
+
+
 def test_kb_error_2073():
     kb = HelpKnowledgeBase()
     err = kb.lookup_error("2073")
@@ -86,5 +102,7 @@ def test_cli_version_smoke():
     )
     assert proc.returncode == 0
     data = json.loads(proc.stdout)
-    assert data["libraryCount"] >= 15
+    assert data["libraryCount"] >= 90
+    assert data["objectCount"] >= 900
     assert data["errorCount"] >= 2000
+    assert data["indexMode"] == "all"

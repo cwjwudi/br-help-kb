@@ -2,19 +2,22 @@
 
 B&R Automation Studio Help knowledge base for **library functions/function blocks** and **AR/system error numbers**. Provides MCP tools and a CLI so agents never guess library signatures or error meanings.
 
-## Scope (v0.1)
+## Scope (v0.2)
 
-- **Libraries (curated):** `standard`, `operator`, `runtime`, `brsystem`, `AsBrStr`, `AsBrWStr`, `AsBrMath`, `AsTime`, `AsIODiag`, `AsIO`, `DataObj`, `FileIO`, `AsMem`, `AsSem`, `AsArCfg`, `SYS_lib`, `AsHW`
-- **Errors:** AR/system errors from `diagnostics_support/sys_error` (Help 6.5.1)
+- **Libraries:** all Help `Data/libraries/*` folders with indexed functions/FBs (**94 libraries**, **1008 objects** in Help 6.5.1)
+- **Errors:** AR/system errors from `diagnostics_support/sys_error` (**2762** errors)
 
 Does **not** replace `mappview-ai-kb` (mappView widgets stay separate).
+
+Some Help folders (AR runtime tooling, meta indexes, libraries without `FunctionName` pages) are scanned but skipped when no functions can be indexed.
 
 ## Quick start (query only — no Help required)
 
 ```bash
 pip install -r mcp-server/requirements.txt
 python mcp-server/cli.py version
-python mcp-server/cli.py lib-get brsitoa
+python mcp-server/cli.py lib-get fifoCreate --library AsFifo
+python mcp-server/cli.py lib-search AsFifo
 python mcp-server/cli.py error 2073
 ```
 
@@ -51,11 +54,11 @@ See `cursor-mcp.example.json`. Skill: `skill/SKILL.md`.
 | Tool | Purpose |
 |------|---------|
 | `lib_get_object` | Function/FB parameters, syntax, summary |
-| `lib_search` | Keyword search across libraries |
-| `lib_list` | List libraries or objects in one library |
+| `lib_search` | Keyword search across libraries and functions (`library=`, `include_libraries`) |
+| `lib_list` | List all libraries or objects in one library |
 | `error_lookup` | Resolve error number |
 | `error_search` | Search error texts |
-| `get_version` | Version and KB counts |
+| `get_version` | Version, index mode, KB counts |
 
 ## Tests
 

@@ -19,6 +19,7 @@ class HelpKnowledgeBase:
             error_data = json.load(f)
 
         self.version = library_data.get("version", "")
+        self.source = library_data.get("source", {})
         self.libraries: dict[str, dict] = library_data.get("libraries", {})
         self.object_index: list[dict] = library_data.get("objectIndex", [])
         self.errors: dict[str, dict] = error_data.get("errors", {})
@@ -102,17 +103,54 @@ class HelpKnowledgeBase:
             ]
         return list(self.object_index)
 
-    def search_objects(self, query: str, *, kind: str | None = None, limit: int = 30) -> list[dict[str, Any]]:
+    def search_libraries(self, query: str, *, limit: int = 30) -> list[dict[str, Any]]:
         q = query.lower().strip()
         if not q:
             return []
         results: list[dict[str, Any]] = []
+        for library in self.libraries.values():
+            haystack = " ".join(
+                [
+                    library.get("name", ""),
+                    library.get("folder", ""),
+                    library.get("summary", ""),
+                ]
+            ).lower()
+            if q in haystack:
+                results.append(
+                    {
+                        "name": library.get("name", ""),
+                        "folder": library.get("folder", ""),
+                        "summary": library.get("summary", ""),
+                        "objectCount": len(library.get("objects", [])),
+                    }
+                )
+                if len(results) >= limit:
+                    break
+        return results
+
+    def search_objects(
+        self,
+        query: str,
+        *,
+        kind: str | None = None,
+        library: str | None = None,
+        limit: int = 30,
+    ) -> list[dict[str, Any]]:
+        q = query.lower().strip()
+        if not q:
+            return []
+        lib_filter = self.resolve_library(library) if library else None
+        results: list[dict[str, Any]] = []
         for entry in self.object_index:
             if kind and entry.get("kind", "").lower() != kind.lower():
+                continue
+            if lib_filter is not None and entry.get("library", "") != lib_filter.get("name", ""):
                 continue
             haystack = " ".join(
                 [
                     entry.get("library", ""),
+                    entry.get("folder", ""),
                     entry.get("object", ""),
                     entry.get("summary", ""),
                     entry.get("kind", ""),
