@@ -37,3 +37,6 @@ Thumbs.db
 Desktop.ini
 
 # Keep knowledge/*.json under version control — runtime assets for MCP/CLI.
+
+# Local test output (not committed)
+tests/_out_*.json
