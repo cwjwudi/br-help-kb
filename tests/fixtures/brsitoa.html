@@ -1,0 +1,64 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta http-equiv="x-ua-compatible" content="IE=EDGE" />
+    <meta http-equiv="content-type" content="text/html; charset=utf-8">
+<title>AsBrStr - brsitoa()</title>
+<link rel="stylesheet" href="../../../../../help/styles.css">
+ </head>
+<body>
+<h1>brsitoa()</h1>
+ <p>Converts a DINT value into a character string</p>
+</br>
+<p class="redundancy"> This function block can only be used conditionally for <b>redundancy</b>.<br>The applicable limitations are described in the following sections:<br><br><a href="../../libraries/pattern_for_redundancy.html#Versteckte_Pointer_Verwendung">Hidden pointer usage</a><br><br>Additional information can be found in the <a href="../../../automationruntime/redundancy/redundancy_index.htm">"Redundancy"</a> section.</p></br>
+<h2>Parameters</h2>
+ <div>
+ <table  border="1" class="parameter_tab">
+  <tr>
+   <th class="parameter_tab"><p align="left"><b>I/O</b></p>
+   </th><th class="parameter_tab"><p><b>Parameter</b></p>
+   </th><th class="parameter_tab"><p><b>Data type</b></p>
+   </th><th class="parameter_tab"><p><b>Description</b></p>
+   </th>
+  </tr>
+  <tr>
+   <td class="parameter_tab">
+   <div>
+   <p>IN
+   </div>
+   </td>
+   <td class="parameter_tab"><p>value</td>
+   <td class="parameter_tab"><p>DINT</td>
+   <td class="parameter_tab"><p>Numerical value to be converted into a string &nbsp;</td>
+  </tr>
+  <tr>
+   <td class="parameter_tab">
+   <div>
+   <p>IN
+   </div>
+   </td>
+   <td class="parameter_tab"><p>pString</td>
+   <td class="parameter_tab"><p>UDINT<br> (given as a pointer to STRING)</td>
+   <td class="parameter_tab"><p>Address of destination character string</td>
+  </tr>
+  <tr>
+   <td class="parameter_tab">
+   <div>
+   <p>OUT
+   </div>
+   </td>
+   <td class="parameter_tab"><p>length</td>
+   <td class="parameter_tab"><p>UINT</td>
+   <td class="parameter_tab"><p>Length of character string produced</td>
+  </tr>
+ </table>
+ </div>
+ <h2>Call syntax (Automation Basic)</h2>
+<p><span class="syntax">length = brsitoa(value,adr(Str))</span>
+ </p>
+ <h2>Note</h2>
+ <p>The brsitoa function converts a DINT value into a character string.</p>
+ <h2>Examples</h2>
+ <p><a href="../samples/ab/samplesab_asbrstr.html">Automation Basic</a><br> <a href="../samples/c/samplesc_asbrstr.html">ANSI C</a><br> <a href="../samples/st/samplesst_asbrstr.html">Structured Text</a></p>
+ </body>
+</html>

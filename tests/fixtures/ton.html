@@ -1,0 +1,73 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta http-equiv="x-ua-compatible" content="IE=EDGE" />
+    <meta http-equiv="content-type" content="text/html; charset=utf-8">
+<title>STANDARD - TON()</title>
+<link rel="stylesheet" href="../../../../../help/styles.css">
+ </head>
+<body>
+<h1>TON()</h1>
+<p>The TON function block implements a switch on delay.</p>
+</br>
+<p class="redundancy">This function block can be used for <b>redundancy</b> without limitations!<br><br>Additional information can be found in the <a href="../../../automationruntime/redundancy/redundancy_index.htm">"Redundancy"</a> section.</p></br>
+<h2>Parameters</h2>
+    <table border="1" class="parameter_tab">
+      <tr> 
+        <th class="parameter_tab">          <p align="left"><b>I/O</b></p>
+        </th><th class="parameter_tab">          <p><b>Parameter</b></p>
+        </th><th class="parameter_tab">          <p><b>Data Type</b></p>
+        </th><th class="parameter_tab">          <p><b>Description</b></p>
+        </th>
+      </tr>
+      <tr>
+        <td class="parameter_tab"> 
+           IN</div>
+        </td>
+        <td class="parameter_tab"> IN</td>
+        <td class="parameter_tab"> BOOL</td>
+        <td class="parameter_tab"> Input signal.</td>
+      </tr>
+      <tr> 
+        <td class="parameter_tab"> 
+           IN</div>
+        </td>
+        <td class="parameter_tab"> PT</td>
+        <td class="parameter_tab"> TIME</td>
+        <td class="parameter_tab"> Delay Time</td>
+      </tr>
+      <tr>
+        <td class="parameter_tab"> 
+           OUT</div>
+        </td>
+        <td class="parameter_tab"> Q</td>
+        <td class="parameter_tab"> BOOL</td>
+        <td class="parameter_tab"> Output signal, the rising edge of the input signal is delayed by PT.</td>
+      </tr>
+      <tr> 
+        <td class="parameter_tab"> 
+           OUT</div>
+        </td>
+        <td class="parameter_tab"> ET</td>
+        <td class="parameter_tab"> TIME</td>
+        <td class="parameter_tab"> Elapsed time</td>
+      </tr>
+    </table>
+</center></div>
+<h2>Call Syntax (Automation Basic)</h2>
+<p><span class="syntax">TON(IN,PT,Q,ET)</span><br>
+</p>
+ <h2>Time Diagram</h2>
+<p><img   border="0" src="images/ton.gif"></p>
+<h2>Notes</h2>
+<p>The TON function block implements a switch on delay.<p class="tips">
+This function block works on a 10 ms base, i.e. it is not precise down 
+to 1 ms.</p>
+<p> If IN is FALSE, then the Q output is FALSE and the ET output is 0.<br> As soon as IN is TRUE, time in ET begins counting in milliseconds until the value is equal to the value in PT. It then remains at that value.<br> Q is TRUE if IN is TRUE and ET equals PT. Otherwise, it is FALSE. As a result, Q has a rising edge if the time (specified in milliseconds) in PT has elapsed.
+<p class="important">The function block is not compatible with TON in the IEC_1131 library for PG2000. A compatible function block is provided under the name <a href="ton_10ms.html">TON_10ms</a>.</p>
+<h2>Examples</h2>
+<p><a href="../samples/ab/samplesab_standard.html">Automation Basic</a><br>
+<a href="../samples/c/samplesc_standard.html">ANSI C</a><br>
+<a href="../samples/st/samplesst_standard.html">Structured Text</a></p>
+ </body>
+</html>
